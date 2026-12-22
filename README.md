@@ -1,1 +1,33 @@
-# GMN — Gospel Media Network\n\nBilingual (English / Afaan Oromoo) responsive static website.\n\n## Deploy to Vercel\n1. Import this GitHub repository in Vercel.\n2. Framework preset: Other.\n3. Build command: leave empty. Output directory: `.`.\n4. Deploy.\n\n## Important production notes\n- Contact form opens the visitor's email application; it does not store or transmit messages to a server.\n- Video/audio cards are content placeholders until the GMN team supplies approved media URLs.\n- Authentication, member dashboard, admin CMS, database, live streaming and secure uploads require a configured backend (e.g. Supabase) and server-side authorization. They are not represented as working features in this static release.\n- Replace the example contact address `info@gmnmedia.org` with the verified GMN email before launch.\n
+# GMN — Gospel Media Network
+
+Responsive Christian media website UI in English and Afaan Oromoo.
+
+## Included in this frontend
+- Three-slide automatic hero slideshow with previous/next and dot controls.
+- Home, Watch, Listen, Bible Study, About and Contact sections.
+- Member dashboard layout with saved-media, Bible-study and account areas.
+- Admin dashboard layout for post creation/edit preview, media upload control, post list, contact details and inbox preview.
+- Sign-in and registration interface, welcome chat widget, contact form and privacy information.
+- Responsive layout for desktop, tablet and mobile.
+
+## Deploy to Vercel
+1. Import this GitHub repository in Vercel.
+2. Framework preset: **Other**.
+3. Build command: leave empty.
+4. Output directory: `.`.
+5. Deploy the `main` branch.
+
+## Production requirements — not yet connected
+The repository currently contains a frontend implementation. The following services must be configured before describing these as live/working features:
+- Secure authentication, email verification, password reset and role-based access.
+- Database-backed member profiles, posts, media metadata, prayer requests and contact inbox.
+- Secure server-side admin authorization and content management.
+- Storage bucket and server-side validation for image/video/audio uploads.
+- Real video/audio hosting or streaming provider.
+- Live chat service or authenticated messaging backend.
+- Verified GMN contact details and approved ministry media.
+
+The dashboard and admin workspace are currently interface previews. Sign-in/register does not create accounts; admin post/contact actions preview changes only; chat is not connected to a live agent; the contact form prepares an email in the visitor's mail app. Do not use this frontend preview to collect passwords or claim that uploads/posts are stored.
+
+## Content and branding
+The current sample cards and imagery are placeholders. Replace them with GMN-approved sermons, worship, Bible teaching, church updates, photographs and media links before public launch.
