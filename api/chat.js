@@ -78,22 +78,36 @@ export default async function handler(req, res) {
 Help with GMN, its founder Gemechu Reta, Christian media, Bible study, worship, sermons, prayer, faith, hope, and general questions. GMN shares the Gospel through sermons, worship, testimonies and Bible teaching. Do not invent contact details, schedules, services or events. Be respectful with Bible questions. Do not claim to be God, Jesus, a pastor or a human. For medical, legal, financial or emergency issues, give general information and recommend qualified help. Never ask for passwords, payment card details or one-time codes. Do not claim prayer requests were received unless a real submission service confirms it. If you do not know a GMN-specific fact, say so and direct the visitor to the Contact page. Keep answers clear and concise.`;
 
   try {
-    const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
-    const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
+    const requestedModel = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+    const modelCandidates = [...new Set([requestedModel, "gemini-helium", "gemini-4-hydrogen", "gemini-3.5-flash-lite"])];
+    const wantsWeb = /\b(latest|today|current|news|recent|search|look up|har'a|amma|odeeffannoo haaraa|barbaadi|yeroo ammaa)\b/i.test(latest);
+    let data = null;
+    let lastStatus = 0;
+    let lastError = "";
+    for (const model of modelCandidates) {
+      const payload = {
         systemInstruction: { parts: [{ text: systemInstruction }] },
         contents,
-        tools: [{ google_search: {} }],
-        generationConfig: { temperature: 0.6, maxOutputTokens: 1200 }
-      })
-    });
-    const data = await upstream.json();
-    if (!upstream.ok) {
-      console.error("Gemini API error:", upstream.status, data?.error?.status || "unknown");
-      return res.status(502).json({ error: upstream.status === 400 || upstream.status === 403
-        ? "Tajaajila AI irratti rakkoon furtuu (API key) ykn qindaa'ina jira. Bulchaan website Vercel keessatti GEMINI_API_KEY haa mirkaneessu."
+        generationConfig: { maxOutputTokens: 1400 }
+      };
+      if (wantsWeb) payload.tools = [{ google_search: {} }];
+      const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      data = await upstream.json().catch(() => ({}));
+      if (upstream.ok) break;
+      lastStatus = upstream.status;
+      lastError = data?.error?.message || data?.error?.status || "unknown";
+      console.error("Gemini model request failed:", model, upstream.status, lastError.slice(0, 240));
+      if (![404, 429, 500, 502, 503].includes(upstream.status)) break;
+      data = null;
+    }
+    if (!data) {
+      if (lastStatus === 429) return res.status(503).json({ error: "Daangaan fayyadama tajaajila AI yeroo ammaa guuteera. Daangaan API key Gemini ykn kaffaltiin isaa bulchaan mirkanaa'uu qaba." });
+      return res.status(502).json({ error: lastStatus === 400 || lastStatus === 403
+        ? "Tajaajila AI irratti rakkoon API key ykn hayyama jira. Bulchaan Vercel keessatti GEMINI_API_KEY haa mirkaneessu."
         : "Tajaajilli AI yeroo ammaa hin argamu. Xiqqoo booda irra deebi'aa yaalaa." });
     }
     const answer = data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
