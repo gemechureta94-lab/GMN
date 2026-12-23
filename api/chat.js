@@ -35,12 +35,12 @@ export default async function handler(req, res) {
   const imageOromo = /\b(suuraa|fakkii|macaafa|qulqulluu|naaf|fidii|agarsiisi|barbaadi|maal)\b/i.test(latest);
   // Image requests are handled with Wikimedia Commons search so GMN can return
   // real, attributable image results instead of claiming it is text-only.
-  const asksForImage = /\b(image|images|photo|picture|picture|suuraa|suuraa|fakkii|fakki|illustration|thumbnail)\\b/i.test(latest);
+  const asksForImage = /\b(image|images|photo|picture|picture|suuraa|suuraa|fakkii|fakki|illustration|thumbnail)\b/i.test(latest);
   if (asksForImage) {
     try {
       const imageQuery = latest
-        .replace(/\b(please|show|find|bring|send|image|images|photo|picture|suuraa|fakkii|naaf|fidii|agarsiisi|barbaadi|mee|ykn)\\b/gi, " ")
-        .replace(/\\s+/g, " ").trim() || "Bible book";
+        .replace(/\b(please|show|find|bring|send|image|images|photo|picture|suuraa|fakkii|naaf|fidii|agarsiisi|barbaadi|mee|ykn)\b/gi, " ")
+        .replace(/\s+/g, " ").trim() || "Bible book";
       const searchQuery = /macaafa|qulqulluu|bible|scripture/i.test(latest)
         ? "Bible book open Holy Bible"
         : imageQuery;
