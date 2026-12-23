@@ -62,6 +62,14 @@ function addGmnImages(images){
  });
  log.scrollTop=log.scrollHeight;
 }
+function addGmnSources(sources){
+ const log=document.getElementById('chatReply');
+ (Array.isArray(sources)?sources:[]).forEach(source=>{
+  if(!source||typeof source.uri!=='string'||!source.uri.startsWith('https://'))return;
+  const link=document.createElement('a');link.href=source.uri;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Source: '+(source.title||source.uri);link.style.cssText='display:block;color:#f0d58d;font-size:11px;margin:5px 0;text-decoration:underline;overflow-wrap:anywhere';log.appendChild(link);
+ });
+ log.scrollTop=log.scrollHeight;
+}
 function addGmnChatMessage(role,content){
  const log=document.getElementById('chatReply');const bubble=document.createElement('div');
  bubble.style.cssText='padding:10px 12px;margin:8px 0;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;'+(role==='user'?'background:#29271f;color:#f4e8c8;margin-left:22px':'background:#10120f;color:#e7e5dc;margin-right:12px');
@@ -71,7 +79,7 @@ document.getElementById('chatForm').addEventListener('submit',async e=>{
  e.preventDefault();const input=document.getElementById('chatMessage');const send=e.currentTarget.querySelector('button');const message=input.value.trim();
  if(!message||send.disabled)return;input.value='';gmnChatHistory.push({role:'user',content:message});addGmnChatMessage('user',message);send.disabled=true;send.textContent='…';
  const pending=document.createElement('p');pending.className='privacy';pending.textContent='Deebii qopheessaa jira…';document.getElementById('chatReply').appendChild(pending);
- try{const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:gmnChatHistory.slice(-12)})});const data=await response.json();pending.remove();if(!response.ok)throw new Error(data.error||'Tajaajilli AI yeroo ammaa hin hojjetu.');gmnChatHistory.push({role:'assistant',content:data.reply});addGmnChatMessage('assistant',data.reply);if(Array.isArray(data.images)&&data.images.length)addGmnImages(data.images);}
+ try{const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:gmnChatHistory.slice(-12)})});const data=await response.json();pending.remove();if(!response.ok)throw new Error(data.error||'Tajaajilli AI yeroo ammaa hin hojjetu.');gmnChatHistory.push({role:'assistant',content:data.reply});addGmnChatMessage('assistant',data.reply);if(Array.isArray(data.images)&&data.images.length)addGmnImages(data.images);if(Array.isArray(data.sources)&&data.sources.length)addGmnSources(data.sources);}
  catch(error){pending.remove();addGmnChatMessage('assistant',error.message||'Walqunnamtiin hin milkoofne. Irra deebi’aa yaalaa.');gmnChatHistory.pop();input.value=message;}
  finally{send.disabled=false;send.textContent='Send';input.focus();}
 });
