@@ -80,8 +80,8 @@ Keep answers clear and reasonably concise. If you do not know something about GM
 
     // A language lock is checked after generation as well as before it.
     // Proper GMN and biblical names are allowed, but English sentences are not.
-    const languageCheckText = answer.replace(/\\b(GMN|Gospel Media Network|Gemechu Reta|Jesus Christ)\\b/gi, " ");
-    const hasEnglishLeak = isOromo && /\\b(hello|welcome|how|help|today|founded|dedicated|sharing|the|and|with|for|is|are|our|we|you|your|please|thank|thanks|media|platform|christian|bible|sermons|worship|testimonies|jesus|christ|what|can|from|world)\\b/i.test(languageCheckText);
+    const languageCheckText = answer.replace(/\b(GMN|Gospel Media Network|Gemechu Reta|Jesus Christ)\b/gi, " ");
+    const hasEnglishLeak = isOromo && /\b(hello|welcome|how|help|today|founded|dedicated|sharing|the|and|with|for|is|are|our|we|you|your|please|thank|thanks|media|platform|christian|bible|sermons|worship|testimonies|jesus|christ|what|can|from|world)\b/i.test(languageCheckText);
     if (hasEnglishLeak) {
       const retry = await fetch("https://api.openai.com/v1/responses", {
         method: "POST",
@@ -91,7 +91,7 @@ Keep answers clear and reasonably concise. If you do not know something about GM
         },
         body: JSON.stringify({
           model: process.env.OPENAI_MODEL || "gpt-6.3-astra",
-          instructions: instructions + "\\n\\nFINAL LANGUAGE CHECK: Rewrite the answer entirely in Afaan Oromoo. Translate or remove every English sentence and heading. Keep only proper names such as GMN, Gospel Media Network and Gemechu Reta. Return only the corrected Afaan Oromoo answer.",
+          instructions: instructions + "\n\nFINAL LANGUAGE CHECK: Rewrite the answer entirely in Afaan Oromoo. Translate or remove every English sentence and heading. Keep only proper names such as GMN, Gospel Media Network and Gemechu Reta. Return only the corrected Afaan Oromoo answer.",
           input: [
             ...cleanMessages,
             { role: "assistant", content: answer },
