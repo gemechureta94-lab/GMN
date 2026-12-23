@@ -32,6 +32,42 @@ export default async function handler(req, res) {
   }
 
   const latest = messages[messages.length - 1].content;
+  // Image requests are handled with Wikimedia Commons search so GMN can return
+  // real, attributable image results instead of claiming it is text-only.
+  const asksForImage = /\\b(image|images|photo|picture|picture|suuraa|suuraa|fakkii|fakki|illustration|thumbnail)\\b/i.test(latest);
+  if (asksForImage) {
+    try {
+      const imageQuery = latest
+        .replace(/\\b(please|show|find|bring|send|image|images|photo|picture|suuraa|fakkii|naaf|fidii|agarsiisi|barbaadi|mee|ykn)\\b/gi, " ")
+        .replace(/\\s+/g, " ").trim() || "Bible book";
+      const searchQuery = /macaafa|qulqulluu|bible|scripture/i.test(latest)
+        ? "Bible book open Holy Bible"
+        : imageQuery;
+      const endpoint = "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=6&gsrsearch=" + encodeURIComponent(searchQuery) + "&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=720&format=json";
+      const imageResponse = await fetch(endpoint, { headers: { "User-Agent": "GMN-Gospel-Media-Network/1.0 (image search)" } });
+      if (!imageResponse.ok) throw new Error("Image search unavailable");
+      const imageData = await imageResponse.json();
+      const pages = Object.values(imageData.query?.pages || {});
+      const images = pages.map(page => {
+        const info = page.imageinfo?.[0];
+        const meta = info?.extmetadata || {};
+        return info?.thumburl ? {
+          title: page.title?.replace(/^File:/, "") || "Wikimedia Commons image",
+          thumbnail: info.thumburl,
+          pageUrl: info.descriptionurl,
+          license: (meta.LicenseShortName?.value || meta.UsageTerms?.value || "See source page").replace(/<[^>]*>/g, ""),
+          artist: (meta.Artist?.value || "Wikimedia Commons contributor").replace(/<[^>]*>/g, "").slice(0, 180)
+        } : null;
+      }).filter(Boolean);
+      if (images.length) {
+        return res.status(200).json({ reply: isOromo ? "Kunoo suuraawwan ati gaafatte. Maddaa fi hayyama suuraa ilaaluuf maqaa suuraa tuqi." : "Here are the images you requested. Open each source to check its attribution and license.", images });
+      }
+      return res.status(200).json({ reply: isOromo ? "Suuraa barbaadde argachuu hin dandeenye. Jecha biraatiin irra deebi'ii gaafadhu." : "I couldn't find matching images. Try a different search phrase.", images: [] });
+    } catch (imageError) {
+      console.error("GMN image search failed:", imageError?.message || "unknown error");
+      return res.status(502).json({ error: isOromo ? "Suuraa barbaaduun yeroo ammaa hin milkoofne. Xiqqoo booda yaali." : "Image search is temporarily unavailable. Please try again shortly." });
+    }
+  }
   const oromoWords = /\b(nagaa|akkam|keeti|keessan|maal|maaliif|eessa|ani|ati|isin|nu|jira|jirta|jirtu|dha|galatoom|gargaar|barbaad|sirrii|miti|kana|kun|sana|koo|kee|isaa|ishee|waliin|irratti|afaan|macaafa|qulqulluu|wangeela|kiristoos|yesuus|baga|dhuftan|godhi|godhaa|naaf|siif|akka|hin|yoo|fi|garuu)\b/i;
   const isOromo = oromoWords.test(latest) || /[\u1200-\u137F]/.test(latest);
   const languageRule = isOromo
