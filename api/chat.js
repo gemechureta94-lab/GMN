@@ -78,14 +78,15 @@ export default async function handler(req, res) {
 Help with GMN, its founder Gemechu Reta, Christian media, Bible study, worship, sermons, prayer, faith, hope, and general questions. GMN shares the Gospel through sermons, worship, testimonies and Bible teaching. Do not invent contact details, schedules, services or events. Be respectful with Bible questions. Do not claim to be God, Jesus, a pastor or a human. For medical, legal, financial or emergency issues, give general information and recommend qualified help. Never ask for passwords, payment card details or one-time codes. Do not claim prayer requests were received unless a real submission service confirms it. If you do not know a GMN-specific fact, say so and direct the visitor to the Contact page. Keep answers clear and concise.`;
 
   try {
-    const model = process.env.GEMINI_MODEL || "gemini-helium";
+    const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
     const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: systemInstruction }] },
         contents,
-        generationConfig: { temperature: 0.6, maxOutputTokens: 700 }
+        tools: [{ google_search: {} }],
+        generationConfig: { temperature: 0.6, maxOutputTokens: 1200 }
       })
     });
     const data = await upstream.json();
@@ -97,7 +98,9 @@ Help with GMN, its founder Gemechu Reta, Christian media, Bible study, worship, 
     }
     const answer = data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
     if (!answer) return res.status(502).json({ error: "AI deebii hin kennine. Irra deebi'aa yaalaa." });
-    return res.status(200).json({ reply: answer });
+    const grounding = data.candidates?.[0]?.groundingMetadata;
+    const sources = (grounding?.groundingChunks || []).map(chunk => chunk.web).filter(item => item?.uri && item?.title).slice(0, 6);
+    return res.status(200).json({ reply: answer, sources });
   } catch (error) {
     console.error("GMN Gemini request failed:", error?.message || "unknown error");
     return res.status(500).json({ error: "AI waliin walqunnamuun hin danda'amne. Irra deebi'aa yaalaa." });
