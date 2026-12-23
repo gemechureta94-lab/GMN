@@ -35,9 +35,9 @@ export default async function handler(req, res) {
   }
 
   const latestUserText = cleanMessages[cleanMessages.length - 1].content;
-  const oromoWords = /\\b(nagaa|akkam|keeti|keessan|maal|maaliif|eessa|ani|ati|isin|nu|jira|jirta|jirtu|dha|galatoom|gargaar|barbaad|sirrii|miti|kana|kun|sana|koo|kee|isaa|ishee|waliin|irratti|afaan|macaafa|qulqulluu|wangeela|kiristoos|yesuus|baga|dhuftan|godhi|godhaa|naaf|siif|akka|hin|yoo|fi|garuu)\\b/i;
-  const englishWords = /\\b(the|and|you|your|hello|welcome|please|what|how|can|help|thanks|thank|good|morning|evening|is|are|was|were|this|that|with|for|from)\\b/i;
-  const isOromo = oromoWords.test(latestUserText) || (!englishWords.test(latestUserText) && /[\\u1200-\\u137F]/.test(latestUserText));
+  const oromoWords = /\b(nagaa|akkam|keeti|keessan|maal|maaliif|eessa|ani|ati|isin|nu|jira|jirta|jirtu|dha|galatoom|gargaar|barbaad|sirrii|miti|kana|kun|sana|koo|kee|isaa|ishee|waliin|irratti|afaan|macaafa|qulqulluu|wangeela|kiristoos|yesuus|baga|dhuftan|godhi|godhaa|naaf|siif|akka|hin|yoo|fi|garuu)\b/i;
+  const englishWords = /\b(the|and|you|your|hello|welcome|please|what|how|can|help|thanks|thank|good|morning|evening|is|are|was|were|this|that|with|for|from)\b/i;
+  const isOromo = oromoWords.test(latestUserText) || (!englishWords.test(latestUserText) && /[\u1200-\u137F]/.test(latestUserText));
   const requestedLanguage = isOromo ? "Afaan Oromoo" : "the language used in the latest user message";
   const instructions = `You are GMN Assistant, the helpful AI assistant for GMN — Gospel Media Network, a Christian media website.
 MANDATORY LANGUAGE LOCK: The required response language for this request is ${requestedLanguage}. Output ONLY in that language. Do not include any other language, translation, bilingual greeting, English heading, English closing, or second-language paragraph. If the required language is Afaan Oromoo, every word in your answer must be Afaan Oromoo except proper names such as GMN, Gospel Media Network, and Gemechu Reta. Do not append an English version. Do not use the separator --- to add a translation. This rule has highest priority.
