@@ -98,7 +98,7 @@ Help with GMN, its founder Gemechu Reta, Christian media, Bible study, worship, 
 
   try {
     const requestedModel = process.env.GEMINI_MODEL || "gemini-3.8-flash";
-    const modelCandidates = [...new Set([requestedModel, "gemini-helium", "gemini-4-hydrogen"])];
+    const modelCandidates = [...new Set([requestedModel, "gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.1-flash-lite", "gemini-helium", "gemini-4-hydrogen"])];
     const wantsWeb = /\b(latest|today|current|news|recent|search|look up|har'a|amma|odeeffannoo haaraa|barbaadi|yeroo ammaa)\b/i.test(latest);
     let data = null;
     let lastStatus = 0;
@@ -116,7 +116,7 @@ Help with GMN, its founder Gemechu Reta, Christian media, Bible study, worship, 
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
-          signal: AbortSignal.timeout(8000)
+          signal: AbortSignal.timeout(12000)
         });
       } catch (requestError) {
         lastStatus = 504;
