@@ -98,7 +98,7 @@ Help with GMN, its founder Gemechu Reta, Christian media, Bible study, worship, 
 
   try {
     const requestedModel = process.env.GEMINI_MODEL || "gemini-3.8-flash";
-    const modelCandidates = [...new Set([requestedModel, "gemini-helium", "gemini-4-hydrogen", "gemini-3.5-flash-lite"])];
+    const modelCandidates = [...new Set([requestedModel, "gemini-helium", "gemini-4-hydrogen"])];
     const wantsWeb = /\b(latest|today|current|news|recent|search|look up|har'a|amma|odeeffannoo haaraa|barbaadi|yeroo ammaa)\b/i.test(latest);
     let data = null;
     let lastStatus = 0;
@@ -110,11 +110,20 @@ Help with GMN, its founder Gemechu Reta, Christian media, Bible study, worship, 
         generationConfig: { maxOutputTokens: 1400 }
       };
       if (wantsWeb) payload.tools = [{ google_search: {} }];
-      const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
+      let upstream;
+      try {
+        upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(8000)
+        });
+      } catch (requestError) {
+        lastStatus = 504;
+        lastError = requestError?.name || "upstream timeout";
+        console.error("Gemini model timed out:", model, lastError);
+        continue;
+      }
       data = await upstream.json().catch(() => ({}));
       if (upstream.ok) break;
       lastStatus = upstream.status;
