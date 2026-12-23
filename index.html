@@ -49,6 +49,19 @@ document.querySelectorAll('[data-auth]').forEach(b=>b.addEventListener('click',(
 document.getElementById('previewPost').addEventListener('click',()=>{const title=document.getElementById('postTitle').value.trim(),desc=document.getElementById('postDescription').value.trim(),cat=document.getElementById('postCategory').value,result=document.getElementById('postResult');if(!title){result.textContent='Please enter a post title.';result.classList.remove('hidden');return}const safe=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));result.innerHTML='<strong>'+safe(title)+'</strong><br><span class="pill">'+safe(cat)+'</span><p>'+safe(desc)+'</p><small>Preview only — not published.</small>';result.classList.remove('hidden')});
 document.getElementById('saveContact').addEventListener('click',()=>document.getElementById('adminNotice').textContent='Contact details previewed only. Database connection is required to publish changes.');
 document.getElementById('chatLaunch').addEventListener('click',()=>document.getElementById('chatBox').classList.toggle('hidden'));document.getElementById('chatClose').addEventListener('click',()=>document.getElementById('chatBox').classList.add('hidden'));const gmnChatHistory=[];
+function addGmnImages(images){
+ const log=document.getElementById('chatReply');
+ (Array.isArray(images)?images:[]).forEach(item=>{
+  if(!item||typeof item.thumbnail!=='string'||!item.thumbnail.startsWith('https://')||typeof item.pageUrl!=='string'||!item.pageUrl.startsWith('https://'))return;
+  const card=document.createElement('div');card.style.cssText='margin:12px 0;padding:9px;background:#10120f;border:1px solid #34352f;border-radius:8px';
+  const link=document.createElement('a');link.href=item.pageUrl;link.target='_blank';link.rel='noopener noreferrer';
+  const img=document.createElement('img');img.src=item.thumbnail;img.alt=item.title||'GMN image result';img.loading='lazy';img.style.cssText='display:block;width:100%;height:auto;max-height:220px;object-fit:contain;border-radius:5px;background:#090a09';
+  const title=document.createElement('div');title.textContent=item.title||'Image source';title.style.cssText='color:#f0d58d;font-size:12px;margin-top:7px;font-weight:700';
+  const credit=document.createElement('div');credit.textContent=(item.artist||'Wikimedia Commons')+' · '+(item.license||'Check source license');credit.style.cssText='color:#aaa99f;font-size:10px;margin-top:3px';
+  link.appendChild(img);card.appendChild(link);card.appendChild(title);card.appendChild(credit);log.appendChild(card);
+ });
+ log.scrollTop=log.scrollHeight;
+}
 function addGmnChatMessage(role,content){
  const log=document.getElementById('chatReply');const bubble=document.createElement('div');
  bubble.style.cssText='padding:10px 12px;margin:8px 0;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;'+(role==='user'?'background:#29271f;color:#f4e8c8;margin-left:22px':'background:#10120f;color:#e7e5dc;margin-right:12px');
@@ -58,7 +71,7 @@ document.getElementById('chatForm').addEventListener('submit',async e=>{
  e.preventDefault();const input=document.getElementById('chatMessage');const send=e.currentTarget.querySelector('button');const message=input.value.trim();
  if(!message||send.disabled)return;input.value='';gmnChatHistory.push({role:'user',content:message});addGmnChatMessage('user',message);send.disabled=true;send.textContent='…';
  const pending=document.createElement('p');pending.className='privacy';pending.textContent='Deebii qopheessaa jira…';document.getElementById('chatReply').appendChild(pending);
- try{const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:gmnChatHistory.slice(-12)})});const data=await response.json();pending.remove();if(!response.ok)throw new Error(data.error||'Tajaajilli AI yeroo ammaa hin hojjetu.');gmnChatHistory.push({role:'assistant',content:data.reply});addGmnChatMessage('assistant',data.reply);}
+ try{const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:gmnChatHistory.slice(-12)})});const data=await response.json();pending.remove();if(!response.ok)throw new Error(data.error||'Tajaajilli AI yeroo ammaa hin hojjetu.');gmnChatHistory.push({role:'assistant',content:data.reply});addGmnChatMessage('assistant',data.reply);if(Array.isArray(data.images)&&data.images.length)addGmnImages(data.images);}
  catch(error){pending.remove();addGmnChatMessage('assistant',error.message||'Walqunnamtiin hin milkoofne. Irra deebi’aa yaalaa.');gmnChatHistory.pop();input.value=message;}
  finally{send.disabled=false;send.textContent='Send';input.focus();}
 });
