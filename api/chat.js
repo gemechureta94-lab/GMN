@@ -88,7 +88,7 @@ export default async function handler(req, res) {
       return res.status(502).json({ error: imageOromo ? "Suuraa barbaaduun yeroo ammaa hin milkoofne. Xiqqoo booda yaali." : "Image search is temporarily unavailable. Please try again shortly." });
     }
   }
-  const oromoWords = /\b(nagaa|akkam|keeti|keessan|maal|maaliif|eessa|ani|ati|isin|nu|jira|jirta|jirtu|dha|galatoom|gargaar|barbaad|sirrii|miti|kana|kun|sana|koo|kee|isaa|ishee|waliin|irratti|afaan|macaafa|qulqulluu|wangeela|kiristoos|yesuus|baga|dhuftan|godhi|godhaa|naaf|siif|akka|hin|yoo|fi|garuu)\b/i;
+  const oromoWords = /\b(nagaa|akkam|keeti|keessan|maal|maaliif|eessa|ani|ati|isin|nu|jira|jirta|jirtu|dha|galatoom|gargaar|barbaad|barbaada|sirrii|miti|kana|kun|sana|koo|kee|isaa|ishee|waliin|irratti|afaan|macaafa|qulqulluu|wangeela|kiristoos|yesuus|baga|dhuftan|godhi|godhaa|naaf|siif|akka|hin|yoo|fi|garuu|hojii|hojjedhu|hojjedhuu|xumuri|sirreessi|mee|maaloo|eeyyee|lakki|akkas|itti|fufi|baradhu|barsiisi|qopheessi|argadhu)\b/i;
   const isOromo = oromoWords.test(latest) || /[\u1200-\u137F]/.test(latest);
   const languageRule = isOromo
     ? "MANDATORY: Reply only in Afaan Oromoo. Do not include English translations, greetings, headings, or sentences. Proper names may remain unchanged."
@@ -97,8 +97,9 @@ export default async function handler(req, res) {
 Help with GMN, its founder Gemechu Reta, Christian media, Bible study, worship, sermons, prayer, faith, hope, and general questions. GMN shares the Gospel through sermons, worship, testimonies and Bible teaching. Do not invent contact details, schedules, services or events. Be respectful with Bible questions. Do not claim to be God, Jesus, a pastor or a human. For medical, legal, financial or emergency issues, give general information and recommend qualified help. Never ask for passwords, payment card details or one-time codes. Do not claim prayer requests were received unless a real submission service confirms it. If you do not know a GMN-specific fact, say so and direct the visitor to the Contact page. Keep answers clear and concise.`;
 
   try {
-    const requestedModel = process.env.GEMINI_MODEL || "gemini-3.8-flash";
-    const modelCandidates = [...new Set([requestedModel, "gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.1-flash-lite", "gemini-helium", "gemini-4-hydrogen"])];
+    const requestedModel = (process.env.GEMINI_MODEL || "gemini-2.5-flash").trim();
+    // Use supported Gemini API model IDs; the previous fallback IDs were invalid.
+    const modelCandidates = [...new Set([requestedModel, "gemini-2.5-flash", "gemini-2.5-flash-lite"])];
     const wantsWeb = /\b(latest|today|current|news|recent|search|look up|har'a|amma|odeeffannoo haaraa|barbaadi|yeroo ammaa)\b/i.test(latest);
     let data = null;
     let lastStatus = 0;
@@ -116,7 +117,7 @@ Help with GMN, its founder Gemechu Reta, Christian media, Bible study, worship, 
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
-          signal: AbortSignal.timeout(12000)
+          signal: AbortSignal.timeout(25000)
         });
       } catch (requestError) {
         lastStatus = 504;
