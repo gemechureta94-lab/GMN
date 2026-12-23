@@ -60,12 +60,12 @@ export default async function handler(req, res) {
         } : null;
       }).filter(Boolean);
       if (images.length) {
-        return res.status(200).json({ reply: isOromo ? "Kunoo suuraawwan ati gaafatte. Maddaa fi hayyama suuraa ilaaluuf maqaa suuraa tuqi." : "Here are the images you requested. Open each source to check its attribution and license.", images });
+        return res.status(200).json({ reply: imageOromo ? "Kunoo suuraawwan ati gaafatte. Maddaa fi hayyama suuraa ilaaluuf maqaa suuraa tuqi." : "Here are the images you requested. Open each source to check its attribution and license.", images });
       }
-      return res.status(200).json({ reply: isOromo ? "Suuraa barbaadde argachuu hin dandeenye. Jecha biraatiin irra deebi'ii gaafadhu." : "I couldn't find matching images. Try a different search phrase.", images: [] });
+      return res.status(200).json({ reply: imageOromo ? "Suuraa barbaadde argachuu hin dandeenye. Jecha biraatiin irra deebi'ii gaafadhu." : "I couldn't find matching images. Try a different search phrase.", images: [] });
     } catch (imageError) {
       console.error("GMN image search failed:", imageError?.message || "unknown error");
-      return res.status(502).json({ error: isOromo ? "Suuraa barbaaduun yeroo ammaa hin milkoofne. Xiqqoo booda yaali." : "Image search is temporarily unavailable. Please try again shortly." });
+      return res.status(502).json({ error: imageOromo ? "Suuraa barbaaduun yeroo ammaa hin milkoofne. Xiqqoo booda yaali." : "Image search is temporarily unavailable. Please try again shortly." });
     }
   }
   const oromoWords = /\b(nagaa|akkam|keeti|keessan|maal|maaliif|eessa|ani|ati|isin|nu|jira|jirta|jirtu|dha|galatoom|gargaar|barbaad|sirrii|miti|kana|kun|sana|koo|kee|isaa|ishee|waliin|irratti|afaan|macaafa|qulqulluu|wangeela|kiristoos|yesuus|baga|dhuftan|godhi|godhaa|naaf|siif|akka|hin|yoo|fi|garuu)\b/i;
