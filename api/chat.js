@@ -50,23 +50,21 @@ export default async function handler(req, res) {
       const imageData = await imageResponse.json();
       const pages = Object.values(imageData.query?.pages || {});
       if (!pages.length) {
-        const booksUrl = "https://www.googleapis.com/books/v1/volumes?q=" + encodeURIComponent(/macaafa|qulqulluu|bible|scripture/i.test(latest) ? "Holy Bible" : searchQuery) + "&maxResults=6&fields=items(volumeInfo(title,authors,imageLinks,infoLink))";
-        const booksResponse = await fetch(booksUrl);
-        if (booksResponse.ok) {
-          const booksData = await booksResponse.json();
-          const bookImages = (booksData.items || []).map(book => {
-            const info = book.volumeInfo || {};
-            const thumbnail = info.imageLinks?.thumbnail || info.imageLinks?.smallThumbnail;
-            return thumbnail && info.infoLink ? {
-              title: info.title || "Book cover",
-              thumbnail: thumbnail.replace(/^http:/, "https:"),
-              pageUrl: info.infoLink,
-              license: "Publisher cover; see Google Books source",
-              artist: (info.authors || ["Google Books"])[0]
-            } : null;
-          }).filter(Boolean);
-          if (bookImages.length) {
-            return res.status(200).json({ reply: imageOromo ? "Kunoo fakkiiwwan kitaabota Macaafa Qulqulluu waliin walqabatan. Madda tokkoon tokkoo ilaaluuf tuqi." : "Here are Bible-related book cover images. Open each source for details.", images: bookImages });
+        const wikiQuery = /macaafa|qulqulluu|bible|scripture/i.test(latest) ? "Bible" : searchQuery;
+        const wikiUrl = "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" + encodeURIComponent(wikiQuery) + "&gsrlimit=8&prop=pageimages%7Cinfo&piprop=thumbnail&pithumbsize=720&inprop=url&format=json";
+        const wikiResponse = await fetch(wikiUrl, { headers: { "User-Agent": "GMN-Gospel-Media-Network/1.0 (image search)" }, signal: AbortSignal.timeout(10000) });
+        if (wikiResponse.ok) {
+          const wikiData = await wikiResponse.json();
+          const wikiPages = Object.values(wikiData.query?.pages || {});
+          const wikiImages = wikiPages.map(page => page.thumbnail?.source && page.fullurl ? {
+            title: page.title || "Wikipedia image",
+            thumbnail: page.thumbnail.source,
+            pageUrl: page.fullurl,
+            license: "Wikipedia article image; check original license on source page",
+            artist: "Wikimedia Commons / Wikipedia"
+          } : null).filter(Boolean).slice(0, 6);
+          if (wikiImages.length) {
+            return res.status(200).json({ reply: imageOromo ? "Kunoo fakkiiwwan barbaadde. Madda fi hayyama suuraa ilaaluuf tuqi." : "Here are image results from Wikipedia. Open each source for image details.", images: wikiImages });
           }
         }
       }
