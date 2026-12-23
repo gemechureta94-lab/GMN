@@ -49,6 +49,27 @@ export default async function handler(req, res) {
       if (!imageResponse.ok) throw new Error("Image search unavailable");
       const imageData = await imageResponse.json();
       const pages = Object.values(imageData.query?.pages || {});
+      if (!pages.length) {
+        const booksUrl = "https://www.googleapis.com/books/v1/volumes?q=" + encodeURIComponent(/macaafa|qulqulluu|bible|scripture/i.test(latest) ? "Holy Bible" : searchQuery) + "&maxResults=6&fields=items(volumeInfo(title,authors,imageLinks,infoLink))";
+        const booksResponse = await fetch(booksUrl);
+        if (booksResponse.ok) {
+          const booksData = await booksResponse.json();
+          const bookImages = (booksData.items || []).map(book => {
+            const info = book.volumeInfo || {};
+            const thumbnail = info.imageLinks?.thumbnail || info.imageLinks?.smallThumbnail;
+            return thumbnail && info.infoLink ? {
+              title: info.title || "Book cover",
+              thumbnail: thumbnail.replace(/^http:/, "https:"),
+              pageUrl: info.infoLink,
+              license: "Publisher cover; see Google Books source",
+              artist: (info.authors || ["Google Books"])[0]
+            } : null;
+          }).filter(Boolean);
+          if (bookImages.length) {
+            return res.status(200).json({ reply: imageOromo ? "Kunoo fakkiiwwan kitaabota Macaafa Qulqulluu waliin walqabatan. Madda tokkoon tokkoo ilaaluuf tuqi." : "Here are Bible-related book cover images. Open each source for details.", images: bookImages });
+          }
+        }
+      }
       const images = pages.map(page => {
         const info = page.imageinfo?.[0];
         const meta = info?.extmetadata || {};
