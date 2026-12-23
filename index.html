@@ -48,6 +48,19 @@ function openAuth(mode){authMode=mode;document.getElementById('authTitle').textC
 document.querySelectorAll('[data-auth]').forEach(b=>b.addEventListener('click',()=>openAuth(b.dataset.auth)));document.getElementById('authClose').addEventListener('click',()=>authModal.classList.add('hidden'));document.getElementById('switchAuth').addEventListener('click',()=>openAuth(authMode==='login'?'register':'login'));document.getElementById('authForm').addEventListener('submit',e=>{e.preventDefault();document.getElementById('authNotice').textContent='Authentication backend is not connected. No password was sent or saved.'});
 document.getElementById('previewPost').addEventListener('click',()=>{const title=document.getElementById('postTitle').value.trim(),desc=document.getElementById('postDescription').value.trim(),cat=document.getElementById('postCategory').value,result=document.getElementById('postResult');if(!title){result.textContent='Please enter a post title.';result.classList.remove('hidden');return}const safe=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));result.innerHTML='<strong>'+safe(title)+'</strong><br><span class="pill">'+safe(cat)+'</span><p>'+safe(desc)+'</p><small>Preview only — not published.</small>';result.classList.remove('hidden')});
 document.getElementById('saveContact').addEventListener('click',()=>document.getElementById('adminNotice').textContent='Contact details previewed only. Database connection is required to publish changes.');
-document.getElementById('chatLaunch').addEventListener('click',()=>document.getElementById('chatBox').classList.toggle('hidden'));document.getElementById('chatClose').addEventListener('click',()=>document.getElementById('chatBox').classList.add('hidden'));document.getElementById('chatForm').addEventListener('submit',e=>{e.preventDefault();const v=document.getElementById('chatMessage').value.trim();if(v){document.getElementById('chatReply').textContent='Galatoomaa! Live chat backend hin qunnamne. Nu quunnamuuf contact form fayyadami.';document.getElementById('chatMessage').value=''}});
+document.getElementById('chatLaunch').addEventListener('click',()=>document.getElementById('chatBox').classList.toggle('hidden'));document.getElementById('chatClose').addEventListener('click',()=>document.getElementById('chatBox').classList.add('hidden'));const gmnChatHistory=[];
+function addGmnChatMessage(role,content){
+ const log=document.getElementById('chatReply');const bubble=document.createElement('div');
+ bubble.style.cssText='padding:10px 12px;margin:8px 0;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;'+(role==='user'?'background:#29271f;color:#f4e8c8;margin-left:22px':'background:#10120f;color:#e7e5dc;margin-right:12px');
+ bubble.textContent=(role==='user'?'You: ':'GMN Assistant: ')+content;log.appendChild(bubble);log.scrollTop=log.scrollHeight;
+}
+document.getElementById('chatForm').addEventListener('submit',async e=>{
+ e.preventDefault();const input=document.getElementById('chatMessage');const send=e.currentTarget.querySelector('button');const message=input.value.trim();
+ if(!message||send.disabled)return;input.value='';gmnChatHistory.push({role:'user',content:message});addGmnChatMessage('user',message);send.disabled=true;send.textContent='…';
+ const pending=document.createElement('p');pending.className='privacy';pending.textContent='Deebii qopheessaa jira…';document.getElementById('chatReply').appendChild(pending);
+ try{const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:gmnChatHistory.slice(-12)})});const data=await response.json();pending.remove();if(!response.ok)throw new Error(data.error||'Tajaajilli AI yeroo ammaa hin hojjetu.');gmnChatHistory.push({role:'assistant',content:data.reply});addGmnChatMessage('assistant',data.reply);}
+ catch(error){pending.remove();addGmnChatMessage('assistant',error.message||'Walqunnamtiin hin milkoofne. Irra deebi’aa yaalaa.');gmnChatHistory.pop();input.value=message;}
+ finally{send.disabled=false;send.textContent='Send';input.focus();}
+});
 </script>
 </body></html>
